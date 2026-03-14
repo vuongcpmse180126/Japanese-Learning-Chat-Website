@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
-import { mockAuthAPI } from '../services/mockAuth';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Alert, AlertDescription } from '../components/ui/alert';
-import { Eye, EyeOff, LogIn, ArrowLeft, Sparkles, Shield, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Eye, EyeOff, LogIn, ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export const LoginPage = () => {
@@ -40,45 +39,6 @@ export const LoginPage = () => {
     }
   };
 
-  const mockCredentials = mockAuthAPI.getMockCredentials();
-
-  const handleQuickLogin = async (user: string, pass: string) => {
-    setUsername(user);
-    setPassword(pass);
-    setError('');
-    setLoading(true);
-
-    try {
-      await login(user, pass);
-      navigate('/app/dashboard');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Đăng nhập thất bại');
-      setLoading(false);
-    }
-  };
-
-  const getRoleIcon = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return <ShieldCheck className="h-5 w-5 text-red-500" />;
-      case 'moderator':
-        return <Shield className="h-5 w-5 text-orange-500" />;
-      default:
-        return <UserIcon className="h-5 w-5 text-blue-500" />;
-    }
-  };
-
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return 'bg-gradient-to-r from-red-500 to-pink-500';
-      case 'moderator':
-        return 'bg-gradient-to-r from-orange-500 to-amber-500';
-      default:
-        return 'bg-gradient-to-r from-blue-500 to-cyan-500';
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       {/* Header */}
@@ -104,13 +64,11 @@ export const LoginPage = () => {
       </div>
 
       <div className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-5xl grid md:grid-cols-5 gap-6">
-          {/* Login Form */}
+        <div className="w-full max-w-md">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="md:col-span-2"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
           >
             <Card className="shadow-2xl border-0">
               <CardHeader className="text-center pb-4">
@@ -198,122 +156,6 @@ export const LoginPage = () => {
                     </Link>
                   </div>
                 </form>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Demo Accounts */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="md:col-span-3"
-          >
-            <Card className="shadow-2xl border-0 bg-gradient-to-br from-blue-50 to-purple-50">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-6 w-6 text-purple-600" />
-                  <CardTitle className="text-2xl">Tài khoản Demo - Trải nghiệm ngay!</CardTitle>
-                </div>
-                <CardDescription className="text-base">
-                  Click vào tài khoản để đăng nhập nhanh (mật khẩu = tên đăng nhập)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {mockCredentials.map((cred, index) => (
-                  <motion.div
-                    key={cred.username}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="relative group"
-                  >
-                    <div 
-                      className="p-5 bg-white border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:shadow-xl cursor-pointer transition-all duration-300"
-                      onClick={() => handleQuickLogin(cred.username, cred.password)}
-                    >
-                      <div className="flex items-center gap-4">
-                        {/* Role Icon */}
-                        <div className={`w-14 h-14 ${getRoleBadgeColor(cred.role)} rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}>
-                          <div className="text-white">
-                            {getRoleIcon(cred.role)}
-                          </div>
-                        </div>
-
-                        {/* Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <p className="font-bold text-lg text-gray-900">{cred.username}</p>
-                            <span className={`px-2 py-0.5 text-xs font-semibold text-white ${getRoleBadgeColor(cred.role)} rounded-full`}>
-                              {cred.role === 'admin' && 'ADMIN'}
-                              {cred.role === 'moderator' && 'MOD'}
-                              {cred.role === 'learner' && 'LEARNER'}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600">
-                            {cred.role === 'admin' && '🛡️ Quản trị viên - Toàn quyền hệ thống'}
-                            {cred.role === 'moderator' && '🔰 Người điều hành - Quản lý nội dung'}
-                            {cred.role === 'learner' && '📚 Học viên - Học tập & trò chơi'}
-                          </p>
-                        </div>
-
-                        {/* Login Button */}
-                        <Button
-                          size="lg"
-                          className={`${getRoleBadgeColor(cred.role)} text-white font-semibold group-hover:shadow-lg transition-all`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleQuickLogin(cred.username, cred.password);
-                          }}
-                          disabled={loading}
-                        >
-                          <LogIn className="mr-2 h-4 w-4" />
-                          Đăng nhập
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Hover effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/5 group-hover:to-purple-500/5 rounded-xl pointer-events-none transition-all" />
-                  </motion.div>
-                ))}
-
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.8 }}
-                  className="mt-6 p-5 bg-white rounded-xl border-2 border-purple-200 shadow-md"
-                >
-                  <h4 className="font-bold text-purple-900 mb-4 flex items-center gap-2">
-                    <Sparkles className="h-5 w-5" />
-                    Chức năng theo vai trò:
-                  </h4>
-                  <ul className="text-sm text-gray-700 space-y-3">
-                    <li className="flex items-start gap-3">
-                      <ShieldCheck className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <span className="font-bold text-red-600">Admin:</span>{' '}
-                        <span>Quản lý người dùng, phân quyền, xem thống kê toàn hệ thống</span>
-                      </div>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <Shield className="h-5 w-5 text-orange-500 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <span className="font-bold text-orange-600">Moderator:</span>{' '}
-                        <span>Xử lý báo cáo vi phạm, hỗ trợ học viên, quản lý cộng đồng</span>
-                      </div>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <UserIcon className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                      <div>
-                        <span className="font-bold text-blue-600">Learner:</span>{' '}
-                        <span>Học Hiragana/Katakana/Kanji N5-N3, chơi 4 mini-game, chat realtime</span>
-                      </div>
-                    </li>
-                  </ul>
-                </motion.div>
               </CardContent>
             </Card>
           </motion.div>
